@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лови звёзды — Агент 1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10162d;color:white;font-family:Arial;text-align:center}
+h1{color:#ffd75e}
+canvas{display:block;width:100%;max-width:500px;margin:auto;background:#091126;border:2px solid #5366a0;border-radius:15px;touch-action:none}
+button{background:#ffd75e;color:#17203c;border:0;border-radius:12px;padding:14px 28px;font-size:19px;font-weight:bold;margin:12px}
+p{font-size:18px}
+</style>
+</head>
+<body>
+<h1>⭐ Лови звёзды</h1>
+<p>Очки: <span id="score">0</span> | Жизни: <span id="lives">3</span></p>
+<canvas id="game" width="400" height="550"></canvas>
+<button id="start">Начать игру</button>
+<p>Перемещай корабль пальцем и собирай звёзды!</p>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let player={x:180,y:490,w:40};
+let stars=[],rocks=[],score=0,lives=3,running=false,frame=0;
+function reset(){
+ score=0;lives=3;stars=[];rocks=[];frame=0;
+ player.x=180;
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent=lives;
+}
+function draw(){
+ ctx.clearRect(0,0,400,550);
+ ctx.fillStyle="#fff";
+ for(let i=0;i<35;i++){
+  let x=(i*83)%400,y=(i*137+frame)%550;
+  ctx.fillRect(x,y,2,2);
+ }
+ ctx.font="38px Arial";
+ ctx.fillText("🚀",player.x,player.y+10);
+ stars.forEach(s=>ctx.fillText("⭐",s.x,s.y));
+ rocks.forEach(r=>ctx.fillText("☄️",r.x,r.y));
+}
+function loop(){
+ if(!running)return;
+ frame++;
+ if(frame%45===0)stars.push({x:Math.random()*350,y:-20});
+ if(frame%95===0)rocks.push({x:Math.random()*350,y:-20});
+ stars.forEach(s=>s.y+=3);
+ rocks.forEach(r=>r.y+=4);
+ stars=stars.filter(s=>{
+  if(Math.abs(s.x-player.x)<35&&Math.abs(s.y-player.y)<35){
+   score++;document.getElementById("score").textContent=score;return false;
+  }
+  return s.y<570;
+ });
+ rocks=rocks.filter(r=>{
+  if(Math.abs(r.x-player.x)<35&&Math.abs(r.y-player.y)<35){
+   lives--;document.getElementById("lives").textContent=lives;
+   if(lives<=0){running=false;alert("Игра окончена! Очки: "+score);}
+   return false;
+  }
+  return r.y<570;
+ });
+ draw();
+ if(running)requestAnimationFrame(loop);
+}
+function move(e){
+ const rect=c.getBoundingClientRect();
+ player.x=Math.max(0,Math.min(360,(e.clientX-rect.left)*400/rect.width-20));
+}
+c.addEventListener("pointerdown",move);
+c.addEventListener("pointermove",e=>{if(e.buttons||e.pointerType==="touch")move(e)});
+document.getElementById("start").onclick=()=>{
+ if(running)return;
+ reset();running=true;loop();
+};
+draw();
+</script>
+</body>
+</html>
